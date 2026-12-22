@@ -30,6 +30,27 @@ function cleanUserAgent(contents) {
   contents.setUserAgent(ua);
 }
 
+// Keyboard shortcuts must work while an account tab has focus. The tab is a
+// webview, so its keys never reach the shell page; catch them here instead
+// and forward the action to the shell.
+function attachShortcuts(contents) {
+  contents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !(input.control || input.meta)) return;
+    const key = (input.key || '').toLowerCase();
+    let action = null;
+    if (key >= '1' && key <= '9') action = { type: 'select', index: Number(key) - 1 };
+    else if (key === 't') action = { type: 'add' };
+    else if (input.shift && key === 's') action = { type: 'split' };
+    else if (key === 'r') action = { type: 'reload' };
+    else if (key === 'tab') action = { type: input.shift ? 'prev' : 'next' };
+    if (!action) return;
+    event.preventDefault();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('shortcut', action);
+    }
+  });
+}
+
 function guardContents(contents, guardNavigation, ownerWindow = null) {
   cleanUserAgent(contents);
 
@@ -109,8 +130,10 @@ function createWindow() {
   // would complete there and the account tab would never get signed in.
   // Anything that is not Muse or a sign-in provider still opens in the
   // user's normal browser.
+  attachShortcuts(mainWindow.webContents);
   mainWindow.webContents.on('did-attach-webview', (_event, contents) => {
     guardContents(contents, false);
+    attachShortcuts(contents);
   });
 
   mainWindow.on('closed', () => {
