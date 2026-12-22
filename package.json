@@ -1,0 +1,41 @@
+{
+  "author": "ghost",
+  "build": {
+    "appId": "ai.muse.accounts.prototype",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Network",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": "dmg"
+    },
+    "productName": "Muse Accounts",
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "description": "Use multiple Muse accounts at once, each in its own isolated tab.",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "muse-accounts",
+  "scripts": {
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "start": "electron ."
+  },
+  "version": "0.1.3"
+}
