@@ -8,4 +8,5 @@ contextBridge.exposeInMainWorld('museAccounts', {
   clearAccountSession: (accountId) =>
     ipcRenderer.invoke('account:clear-session', accountId),
   openExternal: (url) => ipcRenderer.send('open-external', url),
+  onShortcut: (cb) => ipcRenderer.on('shortcut', (_event, action) => cb(action)),
 });
