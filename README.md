@@ -46,8 +46,8 @@ That's it. The account stays signed in, separately from every other tab,
 even after you close and reopen the app. Repeat for as many accounts as
 you like.
 
-- **Switch accounts:** click on profiles**…
-- **Split view:** click **Split view** in the toolbar
+- **Switch accounts:** click a tab, or press **Ctrl+1**, **Ctrl+2**, …
+- **Split view:** click **Split view** in the toolbar (or **Ctrl+Shift+S**)
   to see two accounts side by side. Drag the divider to resize. Clicking
   another tab swaps it into the right pane.
 - **Rename / recolour:** double-click a tab.
@@ -68,6 +68,8 @@ Click **🎨 Theme** in the toolbar:
 Your theme, accounts, and layout are remembered between launches.
 
 ## Changelog
+
+- **v0.1.5** — Removed the profile/Live bar above each pane; keyboard shortcuts (Ctrl+T, Ctrl+1–9, Ctrl+Tab, Ctrl+Shift+S, Ctrl+R) now work while an account tab has focus.
 
 - **v0.1.3** — Connector sign-in popups (GitHub, Gmail, etc.) open inside the app; version label in the toolbar.
 - **v0.1.1** — Fixed sign-in popups: Google/Facebook/Apple login windows
