@@ -57,7 +57,7 @@ function saveState() {
 }
 
 const accountById = (id) => state.accounts.find((a) => a.id === id);
-const paneEls = new Map(); // accountId -> { pane, webview, live }
+const paneEls = new Map(); // accountId -> { pane, webview }
 
 /* ---------------- Panes (one per account, created once) ---------------- */
 
@@ -67,16 +67,6 @@ function ensurePane(account) {
   const pane = document.createElement('section');
   pane.className = 'pane';
   pane.style.setProperty('--pane-color', account.color);
-  pane.innerHTML = `
-    <div class="pane-bar">
-      <span class="avatar"></span>
-      <span class="pane-name"></span>
-      <span class="live loading"><span class="dot"></span><span class="live-text">Loading</span></span>
-    </div>`;
-  pane.querySelector('.avatar').style.background = account.color;
-  pane.querySelector('.avatar').textContent = account.name.trim().charAt(0).toUpperCase() || 'M';
-  pane.querySelector('.pane-name').textContent = `${account.name} Muse`;
-
   const webview = document.createElement('webview');
   webview.setAttribute('partition', `persist:account-${account.id}`);
   webview.setAttribute('allowpopups', '');
@@ -84,17 +74,7 @@ function ensurePane(account) {
   pane.appendChild(webview);
   panesEl.appendChild(pane);
 
-  const live = pane.querySelector('.live');
-  const liveText = pane.querySelector('.live-text');
-  webview.addEventListener('did-start-loading', () => {
-    live.classList.add('loading');
-    liveText.textContent = 'Loading';
-  });
-  webview.addEventListener('did-stop-loading', () => {
-    live.classList.remove('loading');
-    liveText.textContent = 'Live';
-    updateNavButtons();
-  });
+  webview.addEventListener('did-stop-loading', updateNavButtons);
   webview.addEventListener('did-navigate', updateNavButtons);
   webview.addEventListener('did-navigate-in-page', updateNavButtons);
   webview.addEventListener('focus', () => focusAccount(account.id));
@@ -112,7 +92,7 @@ function ensurePane(account) {
     } catch { /* ignore malformed URLs */ }
   });
 
-  const entry = { pane, webview, live };
+  const entry = { pane, webview };
   paneEls.set(account.id, entry);
   return entry;
 }
@@ -510,27 +490,50 @@ dividerEl.addEventListener('mousedown', (e) => {
 });
 
 // Keyboard shortcuts
+function handleShortcut(action) {
+  if (action.type === 'select') {
+    const account = state.accounts[action.index];
+    if (account) selectAccount(account.id);
+  } else if (action.type === 'add') {
+    openAddModal();
+  } else if (action.type === 'split') {
+    setSplit(!state.splitOn);
+  } else if (action.type === 'reload') {
+    const w = focusedWebview();
+    if (w) w.reload();
+  } else if (action.type === 'next' || action.type === 'prev') {
+    if (!state.accounts.length) return;
+    const i = state.accounts.findIndex((a) => a.id === state.activeId);
+    const n = state.accounts.length;
+    const next = state.accounts[(i + (action.type === 'next' ? 1 : -1) + n) % n];
+    selectAccount(next.id);
+  }
+}
+
+// Shortcuts pressed while an account tab has focus are caught in the main
+// process (the tab is a separate webview, so this page never sees its keys)
+// and forwarded here.
+if (window.museAccounts && window.museAccounts.onShortcut) {
+  window.museAccounts.onShortcut(handleShortcut);
+}
+
 document.addEventListener('keydown', (e) => {
   const mod = e.ctrlKey || e.metaKey;
   if (!mod) return;
   if (e.key >= '1' && e.key <= '9') {
-    const account = state.accounts[Number(e.key) - 1];
-    if (account) { e.preventDefault(); selectAccount(account.id); }
+    e.preventDefault();
+    handleShortcut({ type: 'select', index: Number(e.key) - 1 });
   } else if (e.key.toLowerCase() === 't') {
     e.preventDefault();
-    openAddModal();
+    handleShortcut({ type: 'add' });
   } else if (e.shiftKey && e.key.toLowerCase() === 's') {
     e.preventDefault();
-    setSplit(!state.splitOn);
+    handleShortcut({ type: 'split' });
   } else if (e.key.toLowerCase() === 'r') {
     e.preventDefault();
-    const w = focusedWebview();
-    if (w) w.reload();
+    handleShortcut({ type: 'reload' });
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    handleShortcut({ type: e.shiftKey ? 'prev' : 'next' });
   }
 });
-
-/* ---------------- Init ---------------- */
-
-applyTheme(state.theme || 'dark');
-render();
-if (!state.welcomed) openWelcomeModal();
