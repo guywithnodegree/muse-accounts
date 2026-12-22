@@ -1,0 +1,20 @@
+# Dependencies (installed with npm install)
+node_modules/
+
+# Build output (installers go in GitHub Releases, not in the repo)
+dist/
+out/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Never commit account sessions, cookies, or credentials
+*.env
+.env.*
