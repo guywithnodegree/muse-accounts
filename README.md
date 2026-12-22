@@ -46,8 +46,8 @@ That's it. The account stays signed in, separately from every other tab,
 even after you close and reopen the app. Repeat for as many accounts as
 you like.
 
-- **Switch accounts:** click a tab, or press **Ctrl+1**, **Ctrl+2**, …
-- **Split view:** click **Split view** in the toolbar (or **Ctrl+Shift+S**)
+- **Switch accounts:** click on profiles**…
+- **Split view:** click **Split view** in the toolbar
   to see two accounts side by side. Drag the divider to resize. Clicking
   another tab swaps it into the right pane.
 - **Rename / recolour:** double-click a tab.
